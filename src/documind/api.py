@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import tempfile
 from pathlib import Path
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from .demo_page import PAGE
 from .service import DocuMind
 
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024
@@ -33,6 +36,12 @@ def create_app(svc: DocuMind | None = None) -> FastAPI:
             state["svc"] = DocuMind.from_env()
         return state["svc"]
 
+    demo = os.environ.get("DOCUMIND_DEMO") == "1"  # read-only public demo: no uploads or deletes
+
+    @app.get("/", response_class=HTMLResponse, include_in_schema=False)
+    def home():
+        return PAGE
+
     @app.get("/health")
     def health():
         s = service()
@@ -45,6 +54,8 @@ def create_app(svc: DocuMind | None = None) -> FastAPI:
 
     @app.post("/documents")
     async def upload(file: UploadFile = File(...)):
+        if demo:
+            raise HTTPException(403, "uploads are disabled on the public demo; run it locally to use your own files")
         suffix = Path(file.filename or "").suffix.lower()
         if suffix not in {".pdf", ".txt", ".md"}:
             raise HTTPException(415, "only .pdf, .txt and .md are supported")
@@ -62,6 +73,8 @@ def create_app(svc: DocuMind | None = None) -> FastAPI:
 
     @app.delete("/documents/{doc_id}")
     def delete(doc_id: str):
+        if demo:
+            raise HTTPException(403, "deletes are disabled on the public demo")
         if not service().delete_document(doc_id):
             raise HTTPException(404, "unknown doc_id")
         return {"deleted": doc_id}

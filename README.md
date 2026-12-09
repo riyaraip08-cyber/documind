@@ -34,7 +34,7 @@ question ─► HybridRetriever: dense cosine  +  BM25 (from scratch)  ─► Re
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 21 tests, no network or model needed
+pytest                                   # 22 tests, no network or model needed
 
 python - <<'EOF'
 from documind import DocuMind
@@ -64,6 +64,15 @@ pip install -e ".[st,pgvector]"
 docker compose up -d db
 export DOCUMIND_EMBEDDER=st DOCUMIND_PG_DSN=postgresql://documind:documind@localhost:5432/documind
 ```
+
+## Free hosted demo (Render)
+
+`render.yaml` and the `Dockerfile` are set up for a read-only public demo: the five sample documents are preloaded, uploads and deletes are disabled (`DOCUMIND_DEMO=1`), and the page at `/` lets visitors ask questions.
+
+1. On render.com choose **New + > Blueprint** (or Web Service > Docker) and select this repo.
+2. Deploy. The free plan sleeps when idle, so the first visit takes about 30 seconds.
+
+The Docker image has not been built in CI yet; the same server was run and called over HTTP locally.
 
 ## Evaluation
 

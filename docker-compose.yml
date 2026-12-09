@@ -8,7 +8,10 @@ services:
     ports: ["5432:5432"]
     volumes: ["pgdata:/var/lib/postgresql/data"]
   api:
-    build: .
+    build:
+      context: .
+      args:
+        EXTRAS: pgvector,anthropic
     depends_on: [db]
     environment:
       DOCUMIND_PG_DSN: postgresql://documind:documind@db:5432/documind

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: documind-demo
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DOCUMIND_DEMO          # read-only: no uploads or deletes on the public instance
+        value: "1"
+      - key: DOCUMIND_PRELOAD_SAMPLES
+        value: "1"

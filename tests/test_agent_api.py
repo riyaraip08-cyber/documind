@@ -106,3 +106,12 @@ def test_api_end_to_end():
     assert bad.status_code == 415
     assert client.delete(f"/documents/{doc_id}").status_code == 200
     assert client.delete(f"/documents/{doc_id}").status_code == 404
+
+
+def test_demo_mode_blocks_writes(monkeypatch):
+    monkeypatch.setenv("DOCUMIND_DEMO", "1")
+    client = TestClient(create_app(DocuMind()))
+    assert client.get("/").status_code == 200 and "DocuMind" in client.get("/").text
+    r = client.post("/documents", files={"file": ("a.txt", b"hello", "text/plain")})
+    assert r.status_code == 403
+    assert client.delete("/documents/x").status_code == 403

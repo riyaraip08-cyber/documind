@@ -58,7 +58,11 @@ class DocuMind:
             from .store.pgvector import PgVectorStore
 
             store = PgVectorStore(dsn, embedder.dim)
-        return cls(embedder=embedder, store=store, llm=llm, data_dir=os.environ.get("DOCUMIND_DATA", "./.documind"))
+        svc = cls(embedder=embedder, store=store, llm=llm, data_dir=os.environ.get("DOCUMIND_DATA", "./.documind"))
+        if os.environ.get("DOCUMIND_PRELOAD_SAMPLES") == "1":  # for the public demo
+            for p in sorted(Path(os.environ.get("DOCUMIND_SAMPLES", "data/sample_docs")).glob("*.txt")):
+                svc.ingest_path(p)
+        return svc
 
     # ---- ingestion -------------------------------------------------------------------------
     def ingest_document(self, doc: Document) -> int:
