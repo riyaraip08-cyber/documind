@@ -116,3 +116,35 @@ def test_persistence(tmp_path):
     s2 = DocuMind(data_dir=tmp_path)
     assert len(s2.docs) == 1 and s2.store.count() == s.store.count()
     assert "15 January 2026" in s2.ask("What is the deadline to submit documents?").text
+
+
+# ---- stemming and PDF-style text ------------------------------------------------------------
+def test_stemmer_unifies_simple_variants():
+    from documind.text import tokenize
+
+    assert tokenize("cats") == tokenize("cat")
+    assert tokenize("payments") == tokenize("payment")
+    assert tokenize("terminated") == tokenize("terminate") == tokenize("terminates")
+    assert tokenize("business") == ["business"]  # -ss words are left alone
+    assert tokenize("EUR 1,150") == ["eur", "1", "150"]
+
+
+def test_normalize_page_rebuilds_paragraphs_from_wrapped_pdf_text():
+    from documind.ingest import normalize_page
+
+    raw = (
+        "Freelance Design Contract\n1. Fees\nThe designer charges a fixed project fee of\n"
+        "EUR 4,800. Payment is due within 14 days\nof each invoice.\n2. Ownership\nAll artwork transfers to\nthe client."
+    )
+    blocks = normalize_page(raw).split("\n\n")
+    assert blocks[0] == "Freelance Design Contract" and blocks[1] == "1. Fees"
+    assert blocks[2].startswith("The designer charges a fixed project fee of EUR 4,800.")  # wrapped lines rejoined
+    assert "of each invoice." in blocks[2]
+    assert blocks[3] == "2. Ownership" and blocks[4] == "All artwork transfers to the client."
+
+
+def test_wrapped_fragments_are_not_headings():
+    from documind.ingest import normalize_page
+
+    out = normalize_page("The tenant must pay the rent on the first\nworking day of each month and keep\nthe flat clean.")
+    assert "\n" not in out

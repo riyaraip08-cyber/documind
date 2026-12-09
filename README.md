@@ -34,7 +34,7 @@ question ─► HybridRetriever: dense cosine  +  BM25 (from scratch)  ─► Re
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 23 tests, no network or model needed
+pytest                                   # 30 tests, no network or model needed
 
 python - <<'EOF'
 from documind import DocuMind
@@ -67,7 +67,15 @@ export DOCUMIND_EMBEDDER=st DOCUMIND_PG_DSN=postgresql://documind:documind@local
 
 ## Free hosted demo (Render)
 
-`render.yaml` and the `Dockerfile` are set up for a read-only public demo: the five sample documents are preloaded, uploads and deletes are disabled (`DOCUMIND_DEMO=1`), and the page at `/` lets visitors ask questions.
+`render.yaml` and the `Dockerfile` are set up for a public demo (`DOCUMIND_DEMO=1`). The page at `/` lets visitors upload a PDF, TXT or Markdown file and ask questions about it; answers highlight the exact sentence on the page.
+
+How the demo keeps uploads safe:
+- every browser tab gets a **private, in-memory workspace** (an `X-Session` id): a copy of the five sample documents plus its own uploads; nobody else can see them
+- nothing is written to disk; sessions expire after an hour, and at most 50 are kept (least recently used is evicted)
+- limits: 5 MB, 40 pages, 3 uploads at a time; only PDF, TXT and Markdown; corrupt or encrypted PDFs return a clear error
+- the page tells visitors not to upload anything private
+
+Scanned (image-only) PDFs are rejected because OCR is not built in.
 
 1. On render.com choose **New + > Blueprint** (or Web Service > Docker) and select this repo.
 2. Deploy. The free plan sleeps when idle, so the first visit takes about 30 seconds.
@@ -82,21 +90,22 @@ Result with the default offline hashing embedder:
 
 | Retriever | hit@1 | hit@3 | hit@5 | MRR |
 |---|---|---|---|---|
-| dense | 0.55 | 0.64 | 0.73 | 0.61 |
-| BM25 | 0.59 | 0.73 | 0.82 | 0.67 |
-| hybrid (RRF) | 0.59 | 0.73 | 0.77 | 0.66 |
+| dense | 0.55 | 0.64 | 0.82 | 0.64 |
+| BM25 | 0.68 | 0.73 | 0.82 | 0.73 |
+| hybrid (RRF) | 0.55 | 0.73 | 0.82 | 0.65 |
 
 Abstention: refuses 2 of 4 unanswerable questions, wrongly refuses 1 of 22 answerable ones.
 
 ### Reading these numbers honestly
 
 - **22 questions over 5 short documents is a smoke test, not a benchmark.** Differences of one question are noise.
-- **Hybrid does not beat BM25 here.** The default embedder is lexical (hashed n-grams) and brings no semantics, so fusing it with BM25 adds little. The misses are vocabulary gaps: "vacation days" vs *annual leave*, "yearly pay" vs *annual salary*, "cat" vs *cats*. That is the gap real embeddings are meant to close: run `python -m documind.eval.run --embedder st` and compare. I have not run that comparison yet.
+- **Hybrid does not beat BM25 here** (top-1 0.55 vs 0.68, MRR 0.65 vs 0.73). The default embedder is lexical (hashed n-grams) and brings no semantics, so fusing it with BM25 adds little. A light stemmer (so "cat" matches "cats") fixed some misses; the rest are true vocabulary gaps: "vacation days" vs *annual leave*, "yearly pay" vs *annual salary*. That is the gap real embeddings are meant to close: run `python -m documind.eval.run --embedder st` and compare. I have not run that comparison yet.
 - **The abstention threshold was tuned on this same small set**, so its numbers are optimistic. A lexical guard cannot separate "company car policy" from a genuine question that merely shares words; with an LLM generator, the prompt-level refusal is the second line of defence.
 
 ## Limitations and next steps
 
 - Scanned PDFs are not OCR'd (they are rejected with a clear error).
+- PDF layout recovery is heuristic: headings and paragraphs are rebuilt from plain extracted text, so tables and multi-column pages will read poorly.
 - `extract_fields` uses regex patterns for a fixed field list; an LLM-based extractor with schema validation is the natural next step.
 - No cross-encoder reranking yet; the retriever interface is ready for one.
 - The pgvector adapter is written to the pgvector-python API but has not been run against a live database in CI yet.

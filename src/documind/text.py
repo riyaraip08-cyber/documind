@@ -13,11 +13,30 @@ STOPWORDS = frozenset(
 )
 
 
+def stem(w: str) -> str:
+    """Deliberately light suffix stripping so 'cats'/'cat', 'payments'/'payment', 'terminated'/'terminate'
+    meet. Not Porter: it only has to be consistent between queries and documents."""
+    if len(w) <= 3 or not w.isalpha():
+        return w
+    if w.endswith("ies") and len(w) > 4:
+        w = w[:-3] + "y"
+    elif w.endswith(("ss", "us", "is")):
+        pass
+    else:
+        for suf in ("ing", "ed", "s"):
+            if w.endswith(suf) and len(w) - len(suf) >= 3:
+                w = w[: -len(suf)]
+                break
+    if w.endswith("e") and len(w) > 4:
+        w = w[:-1]
+    return w
+
+
 def tokenize(text: str, drop_stopwords: bool = True) -> list[str]:
     toks = [t.lower() for t in _TOKEN.findall(text)]
     if drop_stopwords:
         toks = [t for t in toks if t not in STOPWORDS]
-    return toks
+    return [stem(t) for t in toks]
 
 
 _SENT_SPLIT = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(])")

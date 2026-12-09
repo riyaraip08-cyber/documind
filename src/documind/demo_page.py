@@ -35,11 +35,23 @@ body{margin:0;color:var(--ink);font:400 1rem/1.55 var(--ui);font-optical-sizing:
 /* ---------- left column ---------- */
 h1{font-weight:800;font-size:clamp(2.3rem,4.8vw,4rem);line-height:1;letter-spacing:-.035em;margin:.4rem 0 1.1rem}
 .lede{max-width:33rem;color:var(--muted);font-size:1.08rem;margin:0}
-form{display:flex;gap:.5rem;margin:1.9rem 0 1.25rem;max-width:36rem}
+form{display:flex;gap:.5rem;margin:1.25rem 0 .6rem;max-width:36rem}
 input[type=text]{flex:1;min-width:0;padding:.85rem 1rem;font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:4px}
 input::placeholder{color:#6B788C}
 .go{padding:.85rem 1.2rem;font:inherit;font-weight:700;color:#fff;background:var(--ink);border:2px solid var(--ink);border-radius:4px;cursor:pointer}
 .go:hover{background:#22345C}
+.drop{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;max-width:36rem;margin:1.7rem 0 0;padding:1rem 1.1rem;
+  border:2px dashed var(--ink);border-radius:6px;background:rgba(253,253,254,.5);transition:background .2s}
+.drop.over{background:rgba(255,217,61,.5);border-style:solid}
+.drop:focus-within{outline:3px solid var(--ink);outline-offset:3px}
+.pick{display:inline-block;padding:.6rem 1rem;font:700 1rem var(--ui);color:var(--ink);background:var(--paper);border:2px solid var(--ink);border-radius:4px;cursor:pointer}
+.pick:hover{background:#fff}
+.or{color:var(--muted)}
+.note{flex-basis:100%;margin:.15rem 0 0;font-size:.85rem;color:var(--muted)}
+.upstatus{max-width:36rem;min-height:1.5rem;margin:.5rem 0 0;font-size:.95rem}
+.upstatus.err{color:#8F2418;font-weight:600}
+.scope{display:flex;align-items:center;gap:.5rem;margin:0 0 1.5rem;color:var(--muted);font-size:.95rem}
+.scope input{accent-color:var(--ink);width:1.05rem;height:1.05rem}
 .try{margin:0 0 .35rem;color:var(--muted);font-size:.95rem}
 .qs{list-style:none;margin:0 0 2rem;padding:0;max-width:36rem}
 .qs button{display:block;width:100%;text-align:left;padding:.5rem .15rem;font:500 1rem/1.35 var(--ui);color:var(--ink);
@@ -59,7 +71,11 @@ input::placeholder{color:#6B788C}
 
 /* ---------- the desk ---------- */
 .desk{position:relative;padding-top:.4rem}
-.tabs{display:flex;flex-wrap:wrap;gap:3px;margin:0 44px 0 0;padding-left:6px}
+.tabrow{display:flex;align-items:flex-end;justify-content:space-between;gap:.75rem;margin-right:44px}
+.tabs{display:flex;flex-wrap:wrap;gap:3px;padding-left:6px}
+.rm{flex:none;margin-bottom:.35rem;padding:.2rem 0;font:500 .9rem var(--ui);color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rm:hover{color:var(--ink)}
+.rm[hidden]{display:none}
 .tab{padding:.45rem .8rem .4rem;font:600 .85rem/1.2 var(--ui);color:var(--muted);background:var(--paper-back);
   border:0;border-radius:6px 6px 0 0;cursor:pointer;margin-bottom:-1px;position:relative}
 .tab[aria-selected=true]{background:var(--paper);color:var(--ink);z-index:40}
@@ -72,6 +88,7 @@ input::placeholder{color:#6B788C}
 .sheet:not(.front){background:#F3F6FA}
 .sheet:not(.front) .body{visibility:hidden}
 .stack.deal .sheet{animation:deal .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 110ms)}
+.sheet.fresh{animation:deal .6s cubic-bezier(.2,.8,.2,1) both}
 @keyframes deal{from{translate:0 -46px;opacity:0}to{translate:0 0;opacity:1}}
 
 .body{position:relative;height:100%;overflow:auto;padding:2.1rem clamp(1.25rem,3.2vw,2.6rem) 2.5rem;font:400 1.05rem/1.75 var(--doc);scroll-behavior:smooth}
@@ -105,15 +122,25 @@ input::placeholder{color:#6B788C}
 <main class="wrap">
   <section>
     <h1>Ask a question. See the line that answers it.</h1>
-    <p class="lede">DocuMind reads five sample paperwork files, answers only from what they say, and highlights the sentence it used. When the files don't say, it refuses.</p>
+    <p class="lede">Upload a document and ask about it. DocuMind answers only from what the pages say, and highlights the sentence it used. When the pages don't say, it refuses.</p>
+
+    <div class="drop" id="drop">
+      <input id="file" class="sr" type="file" accept=".pdf,.txt,.md,application/pdf,text/plain,text/markdown">
+      <label class="pick" for="file">Choose a PDF, TXT or Markdown file</label>
+      <span class="or">or drop it here</span>
+      <p class="note">Up to 5 MB and 40 pages. Your file stays in this demo server's memory for about an hour, and only this browser tab can see it. Don't upload anything private.</p>
+    </div>
+    <p class="upstatus" id="upstatus" role="status"></p>
 
     <form id="f" autocomplete="off">
       <label class="sr" for="q">Your question</label>
-      <input id="q" type="text" maxlength="300" placeholder="Ask about the rent, the contract, the tax letter...">
+      <input id="q" type="text" maxlength="300" placeholder="Ask a question about your documents...">
       <button class="go" type="submit">Find the answer</button>
     </form>
 
-    <p class="try">Try one of these:</p>
+    <label class="scope"><input type="checkbox" id="only"> Only search the document on top</label>
+
+    <p class="try">No file handy? Try one of these on the sample documents:</p>
     <ul class="qs" id="qs"></ul>
 
     <div class="answer" id="answer" aria-live="polite">
@@ -127,7 +154,10 @@ input::placeholder{color:#6B788C}
   </section>
 
   <section class="desk" aria-label="Documents">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Documents"></div>
+    <div class="tabrow">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Documents"></div>
+      <button class="rm" id="remove" type="button" hidden>Remove this file</button>
+    </div>
     <div class="stack" id="stack">
       <div class="loading" id="loading">Loading the documents. The free server can take up to 30 seconds to wake up.</div>
       <div class="stamp" id="stamp" hidden>No source found</div>
@@ -153,6 +183,8 @@ const QUESTIONS = [
   'What is the capital of France?'
 ];
 
+const SID = (() => { try { let s = sessionStorage.getItem('dm-sid'); if (!s) { s = crypto.randomUUID(); sessionStorage.setItem('dm-sid', s); } return s; } catch (e) { return crypto.randomUUID(); } })();
+const api = (path, opts = {}) => fetch(path, { ...opts, headers: { ...(opts.headers || {}), 'X-Session': SID } });
 let docs = [], order = [];
 
 /* ---------- build the stack ---------- */
@@ -181,23 +213,26 @@ function buildSheet(d, i) {
 function applyOrder() {
   order.forEach((id, j) => {
     const sheet = document.getElementById('sheet-' + id), tab = document.getElementById('tab-' + id);
-    sheet.style.setProperty('--j', j); sheet.style.zIndex = 20 - j;
+    sheet.style.setProperty('--j', Math.min(j, 4)); sheet.style.zIndex = 40 - j;
     sheet.classList.toggle('front', j === 0);
     if (j === 0) sheet.removeAttribute('inert'); else sheet.setAttribute('inert', '');
     tab.setAttribute('aria-selected', j === 0); tab.tabIndex = j === 0 ? 0 : -1;
   });
+  const top = docs.find(d => d.doc_id === order[0]);
+  $('#remove').hidden = !top || top.sample;
 }
 function bringToFront(id) { order = [id, ...order.filter(x => x !== id)]; applyOrder(); }
 
+function buildTab(d) {
+  const b = document.createElement('button');
+  b.className = 'tab'; b.id = 'tab-' + d.doc_id; b.type = 'button'; b.setAttribute('role', 'tab');
+  b.setAttribute('aria-controls', 'sheet-' + d.doc_id); b.textContent = friendly(d.doc_id);
+  b.onclick = () => { clearMarks(); $('#stamp').hidden = true; bringToFront(d.doc_id); };
+  $('#tabs').append(b);
+}
 function buildTabs() {
   const tabs = $('#tabs');
-  docs.forEach(d => {
-    const b = document.createElement('button');
-    b.className = 'tab'; b.id = 'tab-' + d.doc_id; b.type = 'button'; b.setAttribute('role', 'tab');
-    b.setAttribute('aria-controls', 'sheet-' + d.doc_id); b.textContent = friendly(d.doc_id);
-    b.onclick = () => { clearMarks(); $('#stamp').hidden = true; bringToFront(d.doc_id); };
-    tabs.append(b);
-  });
+  docs.forEach(buildTab);
   tabs.addEventListener('keydown', e => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     const ids = docs.map(d => d.doc_id), cur = ids.indexOf(order[0]);
@@ -232,8 +267,10 @@ function markSheet(docId, targets) {
 function setAnswer(nodes) { const a = $('#answer'); a.replaceChildren(...nodes); }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
 
-async function ask(question, auto = false) {
+async function ask(question, auto = false, allDocs = false) {
   question = question.trim(); if (question.length < 3) return;
+  if (allDocs) $('#only').checked = false;
+  const scope = $('#only').checked ? order[0] : null;
   if (!auto && matchMedia('(max-width:900px)').matches)   // single column: bring the sheets into view
     document.querySelector('.desk').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   $('#q').value = question;
@@ -241,7 +278,11 @@ async function ask(question, auto = false) {
   setAnswer([el('p', 'hint', 'Searching the documents...')]);
   let a;
   try {
-    const r = await fetch('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question }) });
+    const r = await api('/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question, doc_id: scope }) });
+    if (r.status === 404) {
+      const p = el('p', 'none', 'That file is no longer on the server.'); p.setAttribute('role', 'alert');
+      setAnswer([p, el('p', 'src', 'Demo files expire after about an hour. Upload it again to keep going.')]); return;
+    }
     if (!r.ok) throw new Error(r.status);
     a = await r.json();
   } catch (e) {
@@ -279,14 +320,70 @@ async function ask(question, auto = false) {
   }, reduce ? 0 : 500);
 }
 
+/* ---------- upload and remove ---------- */
+function status(msg, isErr = false) { const u = $('#upstatus'); u.textContent = msg; u.classList.toggle('err', isErr); }
+
+function addDoc(d) {
+  const i = docs.findIndex(x => x.doc_id === d.doc_id);
+  if (i >= 0) {                                   // same file uploaded again: replace it
+    document.getElementById('sheet-' + d.doc_id)?.remove(); document.getElementById('tab-' + d.doc_id)?.remove();
+    docs.splice(i, 1); order = order.filter(x => x !== d.doc_id);
+  }
+  docs.push(d);
+  const sheet = buildSheet(d, docs.length - 1);
+  sheet.classList.add('fresh'); sheet.addEventListener('animationend', () => sheet.classList.remove('fresh'), { once: true });
+  $('#stack').insertBefore(sheet, $('#stamp'));
+  buildTab(d);
+  clearMarks(); $('#stamp').hidden = true;
+  order = [d.doc_id, ...order]; applyOrder();
+}
+
+async function upload(file) {
+  if (!file) return;
+  status('Reading ' + file.name + '...');
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const r = await api('/documents', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { status(typeof j.detail === 'string' ? j.detail : 'The upload failed. Try again.', true); return; }
+    const full = await (await api('/documents/' + j.doc_id)).json();
+    addDoc({ ...j, ...full });
+    $('#only').checked = true;
+    status('Added ' + friendly(j.doc_id) + ': ' + j.pages + (j.pages === 1 ? ' page' : ' pages') + ', ' + j.chunks + (j.chunks === 1 ? ' passage' : ' passages') + '. Ask about it below.');
+    $('#answer').replaceChildren(el('p', 'hint', 'Your file is on top of the stack. Ask a question about it.'));
+    $('#q').value = ''; $('#q').focus();
+  } catch (e) {
+    status('The server did not answer. It may still be waking up, so try again in a few seconds.', true);
+  }
+}
+
+function setupUpload() {
+  const drop = $('#drop'), input = $('#file');
+  input.addEventListener('change', () => { upload(input.files[0]); input.value = ''; });
+  ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => upload(e.dataTransfer.files[0]));
+  $('#remove').addEventListener('click', async () => {
+    const id = order[0], d = docs.find(x => x.doc_id === id); if (!d || d.sample) return;
+    const r = await api('/documents/' + id, { method: 'DELETE' });
+    if (!r.ok && r.status !== 404) { status('Could not remove the file. Try again.', true); return; }
+    document.getElementById('sheet-' + id)?.remove(); document.getElementById('tab-' + id)?.remove();
+    docs = docs.filter(x => x.doc_id !== id); order = order.filter(x => x !== id);
+    clearMarks(); applyOrder();
+    if (!docs.some(x => !x.sample)) $('#only').checked = false;
+    status('Removed ' + friendly(id) + '.');
+    $('#answer').replaceChildren(el('p', 'hint', 'Pick a question or type your own. The matching sentence is highlighted on the page.'));
+  });
+}
+
 /* ---------- boot ---------- */
 async function boot() {
-  QUESTIONS.forEach(q => { const li = el('li'); const b = el('button', '', q); b.type = 'button'; b.onclick = () => ask(q); li.append(b); $('#qs').append(li); });
+  QUESTIONS.forEach(q => { const li = el('li'); const b = el('button', '', q); b.type = 'button'; b.onclick = () => ask(q, false, true); li.append(b); $('#qs').append(li); });
   $('#f').addEventListener('submit', e => { e.preventDefault(); ask($('#q').value); });
 
   try {
-    const list = await (await fetch('/documents')).json();
-    docs = await Promise.all(list.map(async d => ({ ...d, ...(await (await fetch('/documents/' + d.doc_id)).json()) })));
+    const list = await (await api('/documents')).json();
+    docs = await Promise.all(list.map(async d => ({ ...d, ...(await (await api('/documents/' + d.doc_id)).json()) })));
   } catch (e) {
     $('#loading').textContent = 'The documents could not be loaded. Reload the page in a few seconds.'; return;
   }
@@ -295,13 +392,14 @@ async function boot() {
   docs.forEach((d, i) => stack.insertBefore(buildSheet(d, i), $('#stamp')));
   buildTabs(); order = docs.map(d => d.doc_id); applyOrder();
 
+  setupUpload();
   fetch('/health').then(r => r.json()).then(h => {
     $('#mode').textContent = h.llm
       ? 'Answers are written by a language model from the retrieved passages, and every citation is checked.'
       : 'This public demo has no language model attached. It quotes the matching sentences from the files instead of writing an answer.';
   }).catch(() => {});
 
-  setTimeout(() => ask(QUESTIONS[1], true), reduce ? 0 : 900);   // show the idea without waiting for a click
+  setTimeout(() => ask(QUESTIONS[1], true, true), reduce ? 0 : 900);   // show the idea without waiting for a click
 }
 boot();
 </script>

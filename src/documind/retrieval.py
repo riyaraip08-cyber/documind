@@ -30,20 +30,21 @@ def reciprocal_rank_fusion(rankings: list[list[str]], k: int = 60) -> dict[str, 
 class HybridRetriever:
     def __init__(self, store: VectorStore, embedder: Embedder, pool: int = 30, rrf_k: int = 60):
         self.store, self.embedder, self.pool, self.rrf_k = store, embedder, pool, rrf_k
-        self._bm25: BM25 | None = None
-        self._chunks: list[Chunk] = []
+        # (chunks, bm25) swapped as one tuple so a concurrent search never sees a mismatched pair
+        self._index: tuple[list[Chunk], BM25 | None] = ([], None)
 
     def rebuild(self) -> None:
         """Call after the store changes. BM25 is rebuilt from the stored chunk text."""
-        self._chunks = self.store.all_chunks()
-        self._bm25 = BM25().fit([c.text for c in self._chunks])
+        chunks = self.store.all_chunks()
+        self._index = (chunks, BM25().fit([c.text for c in chunks]))
 
     def _sparse(self, query: str, k: int) -> list[tuple[Chunk, float]]:
-        if not self._bm25 or not self._chunks:
+        chunks, bm25 = self._index
+        if not bm25 or not chunks:
             return []
-        sc = self._bm25.scores(query)
+        sc = bm25.scores(query)
         order = sorted(range(len(sc)), key=lambda i: -sc[i])[:k]
-        return [(self._chunks[i], sc[i]) for i in order if sc[i] > 0]
+        return [(chunks[i], sc[i]) for i in order if sc[i] > 0]
 
     def _dense(self, query: str, k: int) -> list[tuple[Chunk, float]]:
         return self.store.search(self.embedder.embed_query(query), k)

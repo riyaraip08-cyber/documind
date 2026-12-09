@@ -64,6 +64,7 @@ def load_path(path: str | Path) -> Document:
         pages = [p.strip() for p in path.read_text(encoding="utf-8").split("\f")]
     else:
         raise ValueError(f"unsupported file type: {suffix}")
+    pages = [normalize_page(p) for p in pages]
     pages = [p for p in pages if p]
     if not pages:
         raise ValueError(f"no extractable text in {path.name} (scanned PDF? OCR is not built in)")
@@ -79,9 +80,55 @@ _HEADING = re.compile(
 
 def _is_heading(line: str) -> bool:
     line = line.strip()
-    if not line or len(line) > 90 or line.endswith((".", ",", ";")) and not line[0].isdigit():
+    if not line or len(line) > 90 or line.endswith((".", ",", ";", ":")):
         return False
     return bool(_HEADING.match(line))
+
+
+_NUMBERED = re.compile(r"^(?:(?:article|section|clause|§)\s*\d+[.:)]?|\d+(?:\.\d+)*[.)])\s+\S", re.IGNORECASE)
+
+
+def _heading_line(line: str, prev: str | None) -> bool:
+    """Stricter than _is_heading, for raw extracted text where hard-wrapped lines are everywhere:
+    a wrapped fragment must never be mistaken for a heading."""
+    if len(line) > 80 or line.endswith((".", ",", ";", ":")):
+        return False
+    if _NUMBERED.match(line):
+        return True
+    letters = [c for c in line if c.isalpha()]
+    if len(letters) >= 4 and all(c.isupper() for c in letters):
+        return True
+    starts_block = prev is None or prev.endswith((".", "!", "?"))
+    return starts_block and line[:1].isupper() and len(line.split()) <= 6
+
+
+def normalize_page(text: str) -> str:
+    """Recover paragraphs from extracted text: join hard-wrapped lines, keep blank-line
+    paragraph breaks, and put detected headings on their own line."""
+    blocks: list[str] = []
+    para: list[str] = []
+
+    def flush() -> None:
+        if para:
+            blocks.append(" ".join(para))
+            para.clear()
+
+    prev: str | None = None
+    for raw in text.splitlines():
+        line = " ".join(raw.split())
+        if not line:
+            flush()
+            prev = None
+            continue
+        if _heading_line(line, para[-1] if para else prev):
+            flush()
+            blocks.append(line)
+            prev = line
+            continue
+        para.append(line)
+        prev = line
+    flush()
+    return "\n\n".join(blocks)
 
 
 def chunk_document(doc: Document, max_chars: int = 800, overlap_sentences: int = 1) -> list[Chunk]:

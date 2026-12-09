@@ -64,6 +64,16 @@ class DocuMind:
                 svc.ingest_path(p)
         return svc
 
+    def fork(self) -> "DocuMind":
+        """A private, non-persistent copy that shares the embedder and LLM. Used for per-visitor
+        workspaces in the public demo: cheap (no re-embedding) and fully isolated."""
+        if not isinstance(self.store, MemoryStore):
+            raise RuntimeError("fork() needs the in-memory store")
+        child = DocuMind(embedder=self.embedder, store=self.store.copy(), llm=self.llm, data_dir=None)
+        child.docs = dict(self.docs)
+        child.retriever.rebuild()
+        return child
+
     # ---- ingestion -------------------------------------------------------------------------
     def ingest_document(self, doc: Document) -> int:
         if doc.id in self.docs:

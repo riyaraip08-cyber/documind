@@ -34,6 +34,13 @@ class MemoryStore:
         top = top[np.argsort(-sims[top])]
         return [(self._chunks[i], float(sims[i])) for i in top]
 
+    def copy(self) -> "MemoryStore":
+        """Independent store with the same contents (chunks are never mutated, so they are shared)."""
+        twin = MemoryStore(self.dim)
+        twin._chunks = list(self._chunks)
+        twin._mat = self._mat.copy()
+        return twin
+
     def all_chunks(self) -> list[Chunk]:
         return list(self._chunks)
 
