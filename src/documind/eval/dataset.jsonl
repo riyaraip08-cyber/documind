@@ -1,0 +1,26 @@
+{"q": "How much do I pay each month to the landlord before utilities?", "doc": "rental_agreement", "gold": "EUR 1,150"}
+{"q": "How long must a tenant give notice before leaving the flat?", "doc": "rental_agreement", "gold": "notice period is 3 months"}
+{"q": "Can I keep a cat in the apartment?", "doc": "rental_agreement", "gold": "dogs or cats"}
+{"q": "What is the maximum I have to pay for a small repair?", "doc": "rental_agreement", "gold": "EUR 100 per individual repair"}
+{"q": "Where does the landlord have to keep my deposit?", "doc": "rental_agreement", "gold": "interest-bearing account"}
+{"q": "How many months of rent is the security deposit?", "doc": "rental_agreement", "gold": "three months' base rent"}
+{"q": "How long is the trial period in my job?", "doc": "employment_contract", "gold": "probation period"}
+{"q": "What is my yearly pay before tax?", "doc": "employment_contract", "gold": "EUR 62,000"}
+{"q": "How many vacation days do I get?", "doc": "employment_contract", "gold": "28 working days"}
+{"q": "When do I need a doctor's note for being ill?", "doc": "employment_contract", "gold": "longer than three calendar days"}
+{"q": "How many days a week can I work from home?", "doc": "employment_contract", "gold": "two remote working days"}
+{"q": "Until when can unused holiday be carried over?", "doc": "employment_contract", "gold": "31 March"}
+{"q": "How much is the excess if I make a claim on my household policy?", "doc": "insurance_letter", "gold": "deductible of EUR 150"}
+{"q": "What is the yearly cost of the contents insurance?", "doc": "insurance_letter", "gold": "annual premium is EUR 214"}
+{"q": "Is my bike covered if it is stolen at night?", "doc": "insurance_letter", "gold": "unattended bicycles at night"}
+{"q": "How quickly must I report damage?", "doc": "insurance_letter", "gold": "within 14 days"}
+{"q": "By when do I have to send the requested papers to the revenue office?", "doc": "tax_office_letter", "gold": "15 January 2026"}
+{"q": "How long do I have to object to the tax assessment?", "doc": "tax_office_letter", "gold": "within one month"}
+{"q": "What happens if I miss the submission date?", "doc": "tax_office_letter", "gold": "higher tax amount"}
+{"q": "How long are payment records retained after the tenancy ends?", "doc": "data_protection_notice", "gold": "10 years"}
+{"q": "After how many days are login logs removed?", "doc": "data_protection_notice", "gold": "90 days"}
+{"q": "Who do I email about privacy questions?", "doc": "data_protection_notice", "gold": "data protection officer"}
+{"q": "What is the capital of France?", "answerable": false}
+{"q": "What is the speed limit on German motorways?", "answerable": false}
+{"q": "How much is the monthly gym membership fee?", "answerable": false}
+{"q": "What is the company car policy for the employee?", "answerable": false}

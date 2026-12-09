@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "documind"
+version = "0.1.0"
+description = "From-scratch RAG and agent toolkit for messy EU admin documents: hybrid retrieval, grounded citations, evals."
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "pypdf>=4.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "pydantic>=2.6",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+pgvector = ["psycopg[binary]>=3.1", "pgvector>=0.2.5"]
+st = ["sentence-transformers>=2.7"]
+anthropic = ["anthropic>=0.40"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

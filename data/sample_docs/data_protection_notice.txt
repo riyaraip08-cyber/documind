@@ -1,0 +1,23 @@
+PRIVACY NOTICE FOR TENANT PORTAL USERS
+
+This notice explains how Brandt Immobilien GmbH handles personal data in its tenant portal. All names and figures in this document are fictional and used for software testing only.
+
+1. What data we collect
+
+We process your name, contact details, bank account for rent payments, and messages you send us through the portal. We also store technical logs, such as the time of login, for security purposes.
+
+2. Why we process it
+
+We use your data to carry out the tenancy agreement, to meet legal obligations such as accounting rules, and, with your consent, to send you information about building events.
+
+3. Retention
+
+Contract and payment records are kept for 10 years after the end of the tenancy because of tax and commercial law. Portal login logs are deleted after 90 days. Marketing consents can be withdrawn at any time.
+
+4. Your rights
+
+You have the right to access your data, to have it corrected, to have it erased where there is no legal duty to keep it, to restrict processing, and to receive your data in a portable format. You can also lodge a complaint with the data protection authority responsible for Berlin.
+
+5. Contact
+
+Questions about data protection can be sent to our data protection officer at datenschutz@brandt-immobilien.example. We aim to respond within 30 days of receiving your request.
