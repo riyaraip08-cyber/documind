@@ -115,3 +115,14 @@ def test_demo_mode_blocks_writes(monkeypatch):
     r = client.post("/documents", files={"file": ("a.txt", b"hello", "text/plain")})
     assert r.status_code == 403
     assert client.delete("/documents/x").status_code == 403
+
+
+def test_get_document_returns_pages_for_the_viewer():
+    s = DocuMind()
+    doc, _ = s.ingest_path(next(SAMPLES.glob("tax*.txt")))
+    client = TestClient(create_app(s))
+    r = client.get(f"/documents/{doc.id}")
+    assert r.status_code == 200 and r.json()["pages"][0].startswith("LETTER FROM THE REVENUE OFFICE")
+    assert client.get("/documents/nope").status_code == 404
+    ask = client.post("/ask", json={"question": "What is the deadline to submit documents?"}).json()
+    assert "15 January 2026" in ask["citations"][0]["text"]  # full chunk text is exposed for highlighting

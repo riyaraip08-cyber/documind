@@ -52,6 +52,13 @@ def create_app(svc: DocuMind | None = None) -> FastAPI:
     def documents():
         return [{"doc_id": d.id, "title": d.title, "pages": len(d.pages)} for d in service().docs.values()]
 
+    @app.get("/documents/{doc_id}")
+    def get_document(doc_id: str):
+        d = service().docs.get(doc_id)
+        if not d:
+            raise HTTPException(404, "unknown doc_id")
+        return {"doc_id": d.id, "title": d.title, "pages": d.pages}
+
     @app.post("/documents")
     async def upload(file: UploadFile = File(...)):
         if demo:

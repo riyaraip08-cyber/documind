@@ -34,7 +34,7 @@ question ─► HybridRetriever: dense cosine  +  BM25 (from scratch)  ─► Re
 
 ```bash
 pip install -e ".[dev]"
-pytest                                   # 22 tests, no network or model needed
+pytest                                   # 23 tests, no network or model needed
 
 python - <<'EOF'
 from documind import DocuMind

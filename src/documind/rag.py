@@ -54,7 +54,11 @@ class ExtractiveGenerator:
                 if st:
                     scored.append((len(q & st) / (len(q) or 1) + 0.001 * h.score, n, s))
         scored.sort(key=lambda t: -t[0])
-        picked = [t for t in scored[: self.max_sentences] if t[0] > 0.0]
+        if not scored or scored[0][0] <= 0.0:
+            return ""
+        top = scored[0][0]
+        # keep a runner-up sentence only if it is nearly as relevant as the best one
+        picked = [t for t in scored[: self.max_sentences] if t[0] >= 0.6 * top]
         return " ".join(f"{s} [{n}]" for _, n, s in picked)
 
 
@@ -122,6 +126,7 @@ class RAGPipeline:
                 "page": hits[n - 1].chunk.page,
                 "section": hits[n - 1].chunk.section,
                 "snippet": hits[n - 1].chunk.text[:240],
+                "text": hits[n - 1].chunk.text,  # full chunk, so a UI can highlight the exact sentence
             }
             for n in valid
         ]
